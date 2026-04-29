@@ -2,13 +2,14 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import Column, Integer, String, create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base, Session
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import List
 import os
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://password:synapse-123@cloud-computing-class.postgres.database.azure.com:5432/queries_db")
-engine = create_engine(DATABASE_URL)
-SessionLocal = sessionmaker(bind=engine)
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./dev.db")
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL, connect_args=connect_args)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 class QueryModel(Base):
@@ -26,8 +27,8 @@ class Query(BaseModel):
     last_name: str
     phone_number: str
     query: str
-    class Config:
-        orm_mode = True
+
+    model_config = {"from_attributes": True}
 
 app = FastAPI()
 

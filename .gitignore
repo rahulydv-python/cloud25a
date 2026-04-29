@@ -32,6 +32,9 @@ dist/
 *.manifest
 *.spec
 
+# Local database
+dev.db
+
 # Testing
 .coverage
 htmlcov/

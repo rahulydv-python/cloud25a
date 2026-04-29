@@ -1,1 +1,1 @@
-fastapi run main.py
+cd "$(dirname "$0")" && uvicorn main:app --reload
